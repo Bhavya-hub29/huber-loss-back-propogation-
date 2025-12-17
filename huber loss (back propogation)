@@ -1,0 +1,48 @@
+# ---------- Huber Loss and Gradient ----------
+def huber_loss_and_grad(y, y_hat, delta):
+    error = y - y_hat
+
+    if abs(error) <= delta:
+        loss = 0.5 * error**2
+        grad = -error          # derivative w.r.t y_hat
+    else:
+        loss = delta * (abs(error) - 0.5 * delta)
+        grad = -delta if error > 0 else delta
+
+    return loss, grad
+
+
+# ---------- Simple Feed Forward NN ----------
+class SimpleFeedForwardNN:
+    def __init__(self, w, b):
+        self.w = w
+        self.b = b
+
+    def forward(self, x):
+        return self.w * x + self.b
+
+
+# ---------- Training ----------
+x = 1.0
+y = 5.0
+delta = 0.5
+learning_rate = 0.1
+
+model = SimpleFeedForwardNN(w=5.7, b=0.0)
+
+# forward pass
+y_hat = model.forward(x)
+
+# loss and gradient
+loss, dL_dyhat = huber_loss_and_grad(y, y_hat, delta)
+
+# backpropagation
+dL_dw = dL_dyhat * x
+dL_db = dL_dyhat
+
+model.w -= learning_rate * dL_dw
+model.b -= learning_rate * dL_db
+
+print("Updated Weight:", model.w)
+print("Updated Bias:", model.b)
+print("Huber Loss:", loss)
